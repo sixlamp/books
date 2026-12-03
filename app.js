@@ -123,10 +123,18 @@ function inviteText(url, u) {
   return ["ชั้นหนังสือเสียง", url ? "เปิดที่: " + url : "", "ชื่อผู้ใช้: " + normId(u.name),
           "รหัสผ่าน: อีเมลของคุณ (" + normId(u.email) + ")", untilText(u.until)].filter(Boolean).join("\n");
 }
+// the admin card's line about the screen recorder sent with ② (serve.py send_screen; none without its builder)
+function screenLine(s) {
+  if (!s) return "";
+  const e = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const last = s.at ? `ส่งล่าสุด ${e(s.at)} · ผู้ใช้ ${e(s.users ?? "-")} คน` : "ยังไม่เคยส่งจากหน้านี้";
+  return s.error ? `<br><b class="hot">แอปอัดจอ: ส่งไม่สำเร็จ ${e(s.failed_at || "")} (${e(s.error)})</b><br>แอปอัดจอ: ${last}`
+    : `<br>แอปอัดจอ: ${last}`;
+}
 // ---- PURE-END
 if (typeof module !== "undefined") module.exports = { clock, longTime, segAt, pageOf, coverTone, partName, findVersion, nextRate,
   b64d, normId, openBox, userKey, unlock, contentKey, dayOf, expired, thaiDate, untilText, NAME_LETTERS, randomName, userProblem, inviteText,
-  sessionId, sessionVerdict, sessionLost, SESSION_STALE, SESSION_BEAT };
+  sessionId, sessionVerdict, sessionLost, SESSION_STALE, SESSION_BEAT, screenLine };
 
 (function () {
   if (typeof document === "undefined") return;
@@ -690,6 +698,7 @@ if (typeof module !== "undefined") module.exports = { clock, longTime, segAt, pa
         <p class="lead">${!w.ready ? "ยังไม่ได้ตั้งที่เก็บของหน้าเว็บ ส่งขึ้นเว็บจากหน้านี้ยังไม่ได้"
           : w.at ? `ส่งขึ้นเว็บล่าสุด ${esc(w.at)}` : "ยังไม่เคยส่งขึ้นเว็บจากหน้านี้"}
           ${w.ready && w.pending ? '<br><b class="hot">ชุดเผยแพร่ล่าสุดยังไม่ได้ส่งขึ้นเว็บ</b>' : ""}
+          ${screenLine(ADMIN.screen)}
           <br>หนึ่งชื่อฟังได้ทีละเครื่อง: ${w.sessions ? "เปิดอยู่" : "ยังไม่ได้เปิด"}</p>
         <p class="lead" id="pnote">${esc(note || "กด ① เพื่อเข้ารหัสข้อความและเสียงไว้ในโฟลเดอร์ public ของเครื่องนี้ แล้วกด ② เพื่อส่งขึ้นเว็บ ผู้ใช้ที่เพิ่มหรือลบจะมีผลบนเว็บหลังกดทั้งสองปุ่ม")}</p>
         <div class="line"><button class="pill warn" data-act="rotate" type="button">เปลี่ยนกุญแจทั้งชั้น</button></div></section></div>`;
