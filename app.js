@@ -157,7 +157,10 @@ if (typeof module !== "undefined") module.exports = { clock, longTime, segAt, pa
   };
 
   // ---- settings (kept on this device only)
-  const S = Object.assign({ size: 20, theme: "", font: "loop", rate: 1 }, store.get("set", {}));
+  const S = Object.assign({ size: 20, theme: "", font: "none", rate: 1 }, store.get("set", {}));
+  // 2026-12-19: ไม่มีหัว (Noto Sans Thai) became the default. Every device saved "loop" as soon as it opened, so a
+  // choice made before then cannot be told from the old default: each device moves to the new one once.
+  if (S.fv !== 2) { S.font = "none"; S.fv = 2; }
   if (!S.theme) S.theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "paper";
   function applySettings() {
     const r = document.documentElement;
